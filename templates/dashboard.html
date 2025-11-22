@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Complaint Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f5f7fa;
+            padding: 20px;
+        }
+
+        .header {
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            color: #333;
+        }
+
+        .header a {
+            color: #f97316;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .header a:hover {
+            text-decoration: underline;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .stat-card .value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .complaints {
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #f9fafb;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: #333;
+            border-bottom: 2px solid #e5e7eb;
+            font-size: 14px;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #e5e7eb;
+            font-size: 14px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .priority-emergency {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .priority-high {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .priority-medium {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .priority-low {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-new {
+            background: #e0e7ff;
+            color: #3730a3;
+        }
+
+        .status-in-progress {
+            background: #fef3c7;
+            color: #78350f;
+        }
+
+        .status-resolved {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-closed {
+            background: #e5e7eb;
+            color: #374151;
+        }
+
+        tr:hover {
+            background: #f9fafb;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <h1>📊 Complaint Dashboard</h1>
+        <a href="/">← Back to Submit</a>
+    </div>
+
+    <div class="stats">
+        <div class="stat-card">
+            <h3>Total Complaints</h3>
+            <div class="value">{{ stats.total }}</div>
+        </div>
+        <div class="stat-card">
+            <h3>Emergency</h3>
+            <div class="value" style="color:#dc2626;">{{ stats.by_priority.get('Emergency', 0) }}</div>
+        </div>
+        <div class="stat-card">
+            <h3>High Priority</h3>
+            <div class="value" style="color:#f97316;">{{ stats.by_priority.get('High', 0) }}</div>
+        </div>
+        <div class="stat-card">
+            <h3>Open Cases</h3>
+            <div class="value" style="color:#3b82f6;">{{ stats.by_status.get('New', 0) + stats.by_status.get('In
+                Progress', 0) }}</div>
+        </div>
+    </div>
+
+    <div class="complaints">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Property</th>
+                    <th>Tenant</th>
+                    <th>Category</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>Assigned To</th>
+                    <th>Created</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for complaint in complaints %}
+                <tr>
+                    <td><strong>#{{ complaint.id }}</strong></td>
+                    <td>{{ complaint.property_address }}</td>
+                    <td>{{ complaint.tenant_name }}</td>
+                    <td>{{ complaint.category }}</td>
+                    <td><span class="badge priority-{{ complaint.priority.lower() }}">{{ complaint.priority }}</span>
+                    </td>
+                    <td><span class="badge status-{{ complaint.status.lower().replace(' ', '-') }}">{{ complaint.status
+                            }}</span></td>
+                    <td><small>{{ complaint.assigned_to or 'Unassigned' }}</small></td>
+                    <td><small>{{ complaint.created_at[:10] }}</small></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+
+</html>

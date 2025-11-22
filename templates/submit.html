@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Submit Complaint</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f97316 0%, #dc2626 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: #fff;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        .header a {
+            color: #fff;
+            opacity: 0.9;
+            text-decoration: none;
+            font-weight: 600;
+            margin-left: 20px;
+        }
+
+        .header a:hover {
+            text-decoration: underline;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            color: #333;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #f97316;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: #f97316;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .submit-btn:hover {
+            background: #ea580c;
+        }
+
+        .result {
+            display: none;
+            background: #f9fafb;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .result.show {
+            display: block;
+        }
+
+        .result h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            display: none;
+        }
+
+        .loading.show {
+            display: block;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏢 Submit Complaint</h1>
+            <p>Report property issues and maintenance requests</p>
+            <a href="/dashboard">📊 View Dashboard</a>
+        </div>
+
+        <div class="card">
+            <form id="complaintForm">
+                <div class="form-group">
+                    <label for="property_address">Property Address *</label>
+                    <input type="text" id="property_address" name="property_address"
+                        placeholder="123 Main St, Houston, TX" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="tenant_name">Your Name *</label>
+                    <input type="text" id="tenant_name" name="tenant_name" placeholder="John Doe" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Description of Issue *</label>
+                    <textarea id="description" name="description" placeholder="Please describe the issue in detail..."
+                        required></textarea>
+                </div>
+
+                <button type="submit" class="submit-btn">Submit Complaint</button>
+            </form>
+
+            <div class="loading" id="loading">
+                <p>Processing your complaint...</p>
+            </div>
+
+            <div class="result" id="result"></div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('complaintForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            const loading = document.getElementById('loading');
+            const result = document.getElementById('result');
+
+            loading.classList.add('show');
+            result.classList.remove('show');
+
+            const formData = {
+                property_address: document.getElementById('property_address').value,
+                tenant_name: document.getElementById('tenant_name').value,
+                description: document.getElementById('description').value
+            };
+
+            try {
+                const response = await fetch('/submit_complaint', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(formData)
+                });
+
+                const data = await response.json();
+
+                loading.classList.remove('show');
+
+                if (data.response) {
+                    result.innerHTML = '<h3>Complaint Submitted</h3>' + data.response;
+                    result.classList.add('show');
+                    // Clear form
+                    document.getElementById('complaintForm').reset();
+                } else {
+                    result.innerHTML = '<h3>Error</h3><p>' + data.error + '</p>';
+                    result.classList.add('show');
+                }
+            } catch (error) {
+                loading.classList.remove('show');
+                result.innerHTML = '<h3>Error</h3><p>Network error occurred</p>';
+                result.classList.add('show');
+            }
+        });
+    </script>
+</body>
+
+</html>
